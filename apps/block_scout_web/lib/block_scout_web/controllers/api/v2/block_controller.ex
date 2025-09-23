@@ -191,7 +191,7 @@ defmodule BlockScoutWeb.API.V2.BlockController do
       ok:
         {"List of blocks with pagination.", "application/json",
          paginated_response(
-           items: Schemas.Block,
+           items: Schemas.BlockInTheList,
            next_page_params_example: %{
              "block_number" => 22_566_361,
              "items_count" => 50
@@ -237,7 +237,7 @@ defmodule BlockScoutWeb.API.V2.BlockController do
       ok:
         {"L2 blocks in the specified Arbitrum batch.", "application/json",
          paginated_response(
-           items: Schemas.Block,
+           items: Schemas.BlockInTheList,
            next_page_params_example: %{
              "block_number" => 22_566_361,
              "items_count" => 50
@@ -285,7 +285,7 @@ defmodule BlockScoutWeb.API.V2.BlockController do
       ok:
         {"L2 blocks in the specified Optimism batch.", "application/json",
          paginated_response(
-           items: Schemas.Block,
+           items: Schemas.BlockInTheList,
            next_page_params_example: %{
              "block_number" => 22_566_361,
              "items_count" => 50
@@ -334,7 +334,7 @@ defmodule BlockScoutWeb.API.V2.BlockController do
       ok:
         {"L2 blocks in the specified Scroll batch.", "application/json",
          paginated_response(
-           items: Schemas.Block,
+           items: Schemas.BlockInTheList,
            next_page_params_example: %{
              "block_number" => 22_566_361,
              "items_count" => 50

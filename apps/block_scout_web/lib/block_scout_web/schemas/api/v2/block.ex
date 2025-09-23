@@ -262,16 +262,44 @@ defmodule BlockScoutWeb.Schemas.API.V2.Block.ChainTypeCustomizations do
   end
 end
 
-defmodule BlockScoutWeb.Schemas.API.V2.Block do
+defmodule BlockScoutWeb.Schemas.API.V2.Block.Common do
   @moduledoc """
-  This module defines the schema for the Block struct.
+  This module defines common schema fields for block.
   """
-  require OpenApiSpex
-
-  alias BlockScoutWeb.Schemas.API.V2.{Address, Block.ChainTypeCustomizations, General}
+  alias BlockScoutWeb.Schemas.API.V2.{Address, General}
   alias OpenApiSpex.Schema
 
-  OpenApiSpex.schema(
+  @required_fields [
+    :height,
+    :timestamp,
+    :transactions_count,
+    :internal_transactions_count,
+    :miner,
+    :size,
+    :hash,
+    :parent_hash,
+    :difficulty,
+    :total_difficulty,
+    :gas_used,
+    :gas_limit,
+    :nonce,
+    :base_fee_per_gas,
+    :burnt_fees,
+    :priority_fee,
+    :uncles_hashes,
+    :rewards,
+    :gas_target_percentage,
+    :gas_used_percentage,
+    :burnt_fees_percentage,
+    :type,
+    :transaction_fees,
+    :withdrawals_count,
+    :is_pending_update
+  ]
+
+  def required_fields, do: @required_fields
+
+  def schema do
     %{
       type: :object,
       properties: %{
@@ -323,35 +351,33 @@ defmodule BlockScoutWeb.Schemas.API.V2.Block do
         withdrawals_count: %Schema{type: :integer, nullable: true},
         is_pending_update: %Schema{type: :boolean, nullable: false}
       },
-      required: [
-        :height,
-        :timestamp,
-        :transactions_count,
-        :internal_transactions_count,
-        :miner,
-        :size,
-        :hash,
-        :parent_hash,
-        :difficulty,
-        :total_difficulty,
-        :gas_used,
-        :gas_limit,
-        :nonce,
-        :base_fee_per_gas,
-        :burnt_fees,
-        :priority_fee,
-        :uncles_hashes,
-        :rewards,
-        :gas_target_percentage,
-        :gas_used_percentage,
-        :burnt_fees_percentage,
-        :type,
-        :transaction_fees,
-        :withdrawals_count,
-        :is_pending_update
-      ],
+      required: required_fields(),
       additionalProperties: false
     }
+  end
+end
+
+defmodule BlockScoutWeb.Schemas.API.V2.Block do
+  @moduledoc """
+  This module defines the schema for the Block struct.
+  """
+  require OpenApiSpex
+
+  alias BlockScoutWeb.Schemas.API.V2.{Block.ChainTypeCustomizations, Block.Common}
+
+  OpenApiSpex.schema(
+    Common.schema()
     |> ChainTypeCustomizations.chain_type_fields()
   )
+end
+
+defmodule BlockScoutWeb.Schemas.API.V2.BlockInTheList do
+  @moduledoc """
+  This module defines the schema for the Block struct in the lists: the difference from the above is that it omits chain_type - related fields.
+  """
+  require OpenApiSpex
+
+  alias BlockScoutWeb.Schemas.API.V2.Block.Common
+
+  OpenApiSpex.schema(Common.schema())
 end

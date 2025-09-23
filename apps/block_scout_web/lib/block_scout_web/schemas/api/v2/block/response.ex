@@ -76,14 +76,65 @@ defmodule BlockScoutWeb.Schemas.API.V2.Block.Response.ChainTypeCustomizations do
   end
 end
 
+defmodule BlockScoutWeb.Schemas.API.V2.Block.Response.Common do
+  @moduledoc """
+  This module defines common schema fields for block responses.
+  """
+  def schema do
+    alias BlockScoutWeb.Schemas.API.V2.General
+    alias OpenApiSpex.Schema
+
+    %{
+      type: :object,
+      properties: %{
+        burnt_fees: General.IntegerStringNullable,
+        burnt_fees_percentage: %Schema{type: :number, format: :float, nullable: true},
+        difficulty: General.IntegerStringNullable,
+        withdrawals_count: %Schema{type: :integer, minimum: 0, nullable: true},
+        beacon_deposits_count: %Schema{type: :integer, minimum: 0, nullable: true},
+        blob_tx_count: %Schema{type: :integer, minimum: 0, nullable: true},
+        priority_fee: General.IntegerStringNullable,
+        base_fee_per_gas: General.IntegerStringNullable,
+        blob_gas_price: General.IntegerStringNullable,
+        blob_gas_used: General.IntegerStringNullable,
+        excess_blob_gas: General.IntegerStringNullable,
+        uncles: %Schema{
+          type: :array,
+          items: General.FullHash,
+          nullable: true
+        },
+        rewards: %Schema{
+          type: :array,
+          items: %Schema{
+            type: :object,
+            properties: %{
+              address_hash: General.AddressHash,
+              reward: General.IntegerString,
+              type: %Schema{type: :string}
+            },
+            required: [:address_hash, :reward, :type]
+          },
+          nullable: true
+        }
+      },
+      required: [
+        :burnt_fees,
+        :burnt_fees_percentage,
+        :priority_fee,
+        :base_fee_per_gas,
+        :rewards
+      ]
+    }
+  end
+end
+
 defmodule BlockScoutWeb.Schemas.API.V2.Block.Response do
   @moduledoc """
   This module defines the schema for block response from /api/v2/blocks/:hash_or_number.
   """
   require OpenApiSpex
 
-  alias BlockScoutWeb.Schemas.API.V2.Block.Response.ChainTypeCustomizations
-  alias BlockScoutWeb.Schemas.API.V2.General
+  alias BlockScoutWeb.Schemas.API.V2.Block.Response.{ChainTypeCustomizations, Common}
   alias OpenApiSpex.Schema
 
   OpenApiSpex.schema(%{
@@ -94,48 +145,31 @@ defmodule BlockScoutWeb.Schemas.API.V2.Block.Response do
       BlockScoutWeb.Schemas.API.V2.Block,
       struct(
         Schema,
-        %{
-          type: :object,
-          properties: %{
-            burnt_fees: General.IntegerStringNullable,
-            burnt_fees_percentage: %Schema{type: :number, format: :float, nullable: true},
-            difficulty: General.IntegerStringNullable,
-            withdrawals_count: %Schema{type: :integer, minimum: 0, nullable: true},
-            beacon_deposits_count: %Schema{type: :integer, minimum: 0, nullable: true},
-            blob_tx_count: %Schema{type: :integer, minimum: 0, nullable: true},
-            priority_fee: General.IntegerStringNullable,
-            base_fee_per_gas: General.IntegerStringNullable,
-            blob_gas_price: General.IntegerStringNullable,
-            blob_gas_used: General.IntegerStringNullable,
-            excess_blob_gas: General.IntegerStringNullable,
-            uncles: %Schema{
-              type: :array,
-              items: General.FullHash,
-              nullable: true
-            },
-            rewards: %Schema{
-              type: :array,
-              items: %Schema{
-                type: :object,
-                properties: %{
-                  address_hash: General.AddressHash,
-                  reward: General.IntegerString,
-                  type: %Schema{type: :string}
-                },
-                required: [:address_hash, :reward, :type]
-              },
-              nullable: true
-            }
-          },
-          required: [
-            :burnt_fees,
-            :burnt_fees_percentage,
-            :priority_fee,
-            :base_fee_per_gas,
-            :rewards
-          ]
-        }
+        Common.schema()
         |> ChainTypeCustomizations.chain_type_fields()
+      )
+    ]
+  })
+end
+
+defmodule BlockScoutWeb.Schemas.API.V2.BlockInTheList.Response do
+  @moduledoc """
+  This module defines the schema for block response from /api/v2/blocks/:hash_or_number.
+  """
+  require OpenApiSpex
+
+  alias BlockScoutWeb.Schemas.API.V2.Block.Response.Common
+  alias OpenApiSpex.Schema
+
+  OpenApiSpex.schema(%{
+    title: "BlockInTheListResponse",
+    description: "Block response",
+    type: :object,
+    allOf: [
+      BlockScoutWeb.Schemas.API.V2.Block,
+      struct(
+        Schema,
+        Common.schema()
       )
     ]
   })
